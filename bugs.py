@@ -6,8 +6,7 @@ def singleton(cls):
 
     @wraps(cls)
     def get_instance(*args, **kwargs):
-        # BUG 1: Condition reversed
-        if cls in instances:
+        if cls not in instances:
             instances[cls] = cls(*args, **kwargs)
 
         return instances[cls]
@@ -17,20 +16,16 @@ def singleton(cls):
 
     get_instance.reset = reset
 
-    # BUG 2: Returning the original class instead of wrapper
-    return cls
+    return get_instance
 
 
 @singleton
 class AppConfig:
     def __init__(self, env="dev"):
         self.env = env
-
-        # BUG 3: values should be a dict, but is initialized as a list
-        self.values = []
+        self.values = {}
 
     def set(self, key, value):
-        # BUG 4: Lists cannot be indexed with string keys
         self.values[key] = value
 
     def get(self, key, default=None):
@@ -48,8 +43,7 @@ if __name__ == "__main__":
 
     print(b.get("debug"))
 
-    # BUG 5: Misspelled method name
-    print(b.geet("missing", "n/a"))
+    print(b.get("missing", "n/a"))
 
     AppConfig.reset()
 
